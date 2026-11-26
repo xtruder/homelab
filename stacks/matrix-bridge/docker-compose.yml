@@ -1,0 +1,112 @@
+name: matrix-bridge
+
+x-bridge: &bridge
+  restart: unless-stopped
+  userns_mode: keep-id
+  user: "${MATRIX_UID:?run bash bootstrap.sh}:${MATRIX_GID:?run bash bootstrap.sh}"
+  sysctls: &keep-id-sysctls
+    # The host default range can refer to GIDs outside Podman's keep-id mapping.
+    net.ipv4.ping_group_range: "${MATRIX_GID} ${MATRIX_GID}"
+  working_dir: /data
+  depends_on:
+    synapse:
+      condition: service_healthy
+  healthcheck:
+    test: ["CMD", "sh", "-c", "curl --fail --silent http://127.0.0.1:$$BRIDGE_PORT/_matrix/mau/live >/dev/null"]
+    interval: 30s
+    timeout: 5s
+    retries: 3
+    start_period: 30s
+
+services:
+  postgres:
+    image: docker.io/library/postgres:16.16@sha256:07abc3f43c9395b0bdbbab36bc25ddb0e8d83cd4fcafb5fb7d6abe14ff156dd8
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?run bash bootstrap.sh}"
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+      SYNAPSE_PASSWORD: "${SYNAPSE_PASSWORD:?run bash bootstrap.sh}"
+      WHATSAPP_PASSWORD: "${WHATSAPP_PASSWORD:?run bash bootstrap.sh}"
+      MESSENGER_PASSWORD: "${MESSENGER_PASSWORD:?run bash bootstrap.sh}"
+      INSTAGRAM_PASSWORD: "${INSTAGRAM_PASSWORD:?run bash bootstrap.sh}"
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ./init-db.sh:/docker-entrypoint-initdb.d/10-matrix.sh:ro,Z
+    healthcheck:
+      # TCP excludes the temporary init-only server that listens on a Unix socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  synapse:
+    image: docker.io/matrixdotorg/synapse:latest@sha256:b425a347880b59350e76cee66da0a0aa68476b564c356952a9597f2e3fc2cfcc
+    restart: unless-stopped
+    userns_mode: keep-id
+    user: "${MATRIX_UID:?run bash bootstrap.sh}:${MATRIX_GID:?run bash bootstrap.sh}"
+    sysctls: *keep-id-sysctls
+    environment:
+      SYNAPSE_SERVER_NAME: matrix.x-truder.net
+      SYNAPSE_REPORT_STATS: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./.state/synapse:/data:Z
+      - ./.state/registrations:/registrations:ro,Z
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8008/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - default
+      - proxy
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: proxy
+      traefik.http.routers.matrix.rule: >-
+        Host(`matrix.x-truder.net`) &&
+        (Path(`/.well-known/matrix/client`) || PathPrefix(`/_matrix/client/`) ||
+        PathPrefix(`/_matrix/media/`) || PathPrefix(`/_synapse/client/`))
+      traefik.http.routers.matrix.entrypoints: websecure
+      traefik.http.routers.matrix.tls.certresolver: letsencrypt
+      traefik.http.services.matrix.loadbalancer.server.port: "8008"
+
+  whatsapp:
+    <<: *bridge
+    image: dock.mau.dev/mautrix/whatsapp:latest@sha256:b963bac9c489c278aa0414a7e84cb87bdd57b9d0fedd2b819da80fff243038df
+    entrypoint: ["/usr/bin/mautrix-whatsapp"]
+    command: ["-c", "/data/config.yaml"]
+    environment:
+      BRIDGE_PORT: "29318"
+    volumes:
+      - ./.state/whatsapp:/data:Z
+
+  messenger:
+    <<: *bridge
+    image: dock.mau.dev/mautrix/meta:latest@sha256:b6b97724ac10f3e6d9b16ba7f0af165f75d13aee8703426fd0876858c600f1d9
+    entrypoint: ["/usr/bin/mautrix-meta"]
+    command: ["-c", "/data/config.yaml"]
+    environment:
+      BRIDGE_PORT: "29319"
+    volumes:
+      - ./.state/messenger:/data:Z
+
+  instagram:
+    <<: *bridge
+    image: dock.mau.dev/mautrix/meta:ig-latest@sha256:c2ecddea9f4c0da00cf0bbbf621d304d7e9f3e6e6f1af9d163b596bbe7bd3af4
+    entrypoint: ["/usr/bin/mautrix-meta"]
+    command: ["-c", "/data/config.yaml"]
+    environment:
+      BRIDGE_PORT: "29330"
+    volumes:
+      - ./.state/instagram:/data:Z
+
+volumes:
+  database:
+
+networks:
+  proxy:
+    external: true
