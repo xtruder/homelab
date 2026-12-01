@@ -92,6 +92,11 @@ case "$BRIDGE_NAME" in
     instagram) template='{{or .DisplayName .Username "Unknown user"}} (IG)' ;;
 esac
 DISPLAYNAME_TEMPLATE="$template" yq -i '.network.displayname_template = strenv(DISPLAYNAME_TEMPLATE)' config.new
+# mautrix-meta stops retrying after repeated unknown errors such as a DNS
+# outage, leaving the bridge stuck disconnected until it is restarted.
+case "$BRIDGE_NAME" in
+    messenger|instagram) yq -i '.network.unknown_error_auto_reconnect = "5m"' config.new ;;
+esac
 "$BRIDGE_BINARY" -g -c config.new -r registration.new
 mv config.new config.yaml
 mv registration.new registration.yaml
