@@ -3,7 +3,7 @@ set -euo pipefail
 cd -- "$(dirname -- "$0")"
 umask 077
 
-image=ghcr.io/xtruder/mautrix-viber@sha256:62893a0cfab9ef4d0daaa7df4b26b31074b5a0601409ed86b4550c989db65e22
+image=ghcr.io/xtruder/mautrix-viber@sha256:b5de7299e5f95bf32fea8c57871398841288346143bf967dc6c7b0776e1b669a
 allowlist=${1:-.state/viber-allowed-contacts.yaml}
 if [[ ! -s .state/compose.env || ! -s .state/synapse/homeserver.yaml || ! -s "$allowlist" ]]; then
     echo "Existing Matrix setup and a protected, nonempty YAML contact allowlist are required." >&2
@@ -16,8 +16,8 @@ if [[ $MATRIX_UID != "$(id -u)" || $MATRIX_GID != "$(id -g)" ]]; then
     exit 1
 fi
 export MATRIX_LOCALPART
-mkdir -p .state/viber/device
-chmod 700 .state/viber .state/viber/device
+mkdir -p .state/viber/device .state/viber/diagnostics
+chmod 700 .state/viber .state/viber/device .state/viber/diagnostics
 
 if [[ ! -s .state/viber/config.yaml || ! -s .state/viber/registration.yaml ]]; then
     if [[ -e .state/viber/config.yaml || -e .state/viber/registration.yaml ||

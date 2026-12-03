@@ -63,7 +63,7 @@ bridged; a call notice is the expected behavior.
 ### Experimental Viber bridge
 
 Viber is opt-in (`COMPOSE_PROFILES=viber` in `.state/compose.env`) and pins
-`ghcr.io/xtruder/mautrix-viber@sha256:62893a0cfab9ef4d0daaa7df4b26b31074b5a0601409ed86b4550c989db65e22`.
+`ghcr.io/xtruder/mautrix-viber@sha256:b5de7299e5f95bf32fea8c57871398841288346143bf967dc6c7b0776e1b669a`.
 Authenticate private pulls as `core` with
 `podman login --authfile ~/.config/containers/ghcr-viber-auth.json ghcr.io`.
 Use that authfile explicitly for future `podman pull` operations; the initial
@@ -114,6 +114,34 @@ The existing local lab is independent and is not stopped or modified by this
 fresh deployment. Do not copy its journal or initiate test sends. Before manual
 enrollment, account for the existing linked device and resolve any Viber device
 replacement requirement explicitly.
+
+#### Experimental diagnostics
+
+The private `.state/viber/diagnostics` directory is mounted separately at
+`/diagnostics`; the authoritative journal remains under `/data`. Full decoded
+native frames are opt-in:
+
+```yaml
+network:
+    frame_capture_directory: /diagnostics/frames
+```
+
+Only enable this with explicit approval: captures can contain personal native
+protocol bodies. Directory mode is `0700`, files `0600`; four 8 MiB files rotate
+within a 32 MiB cap. They are never ordinary container-log payloads, and capture
+failure cannot retry sends or alter their disposition. Retention is best-effort,
+not a recovery journal; do not replay captures or restore device state from them.
+Authentication/enrollment frames and HTTP credentials/media bodies are excluded.
+The capture directory has its own persistent `session.lock`; do not remove it
+while running. Disabling capture requires a config change and approved restart;
+it does not delete retained files.
+
+On 2026-12-03, the operator approved this separate full-body capture for the
+experimental Jarvis bridge. Regular structured logs cover Matrix media
+download/decryption, native media allocation/upload, and transport frame
+write/receive outcomes without logging payloads. Outgoing photo downloads use
+actual bounded, integrity-checked bytes rather than the sender's advisory
+`info.size`. A successful socket write or media upload is not recipient delivery.
 
 ### Existing bridges
 

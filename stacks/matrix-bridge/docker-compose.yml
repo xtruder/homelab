@@ -107,7 +107,7 @@ services:
   viber:
     <<: *bridge
     profiles: [viber]
-    image: ghcr.io/xtruder/mautrix-viber@sha256:62893a0cfab9ef4d0daaa7df4b26b31074b5a0601409ed86b4550c989db65e22
+    image: ghcr.io/xtruder/mautrix-viber@sha256:b5de7299e5f95bf32fea8c57871398841288346143bf967dc6c7b0776e1b669a
     # Experimental native sessions must not retry a conflict in a restart loop.
     restart: "no"
     command: ["--no-update", "-c", "/config/config.yaml"]
@@ -122,6 +122,8 @@ services:
     volumes:
       - ./.state/viber/config.yaml:/config/config.yaml:ro,Z
       - ./.state/viber/device:/data:Z
+      # Sensitive decoded frame captures are separate from the device journal.
+      - ./.state/viber/diagnostics:/diagnostics:Z
 
 volumes:
   database:
