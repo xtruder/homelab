@@ -104,6 +104,25 @@ services:
     volumes:
       - ./.state/instagram:/data:Z
 
+  viber:
+    <<: *bridge
+    profiles: [viber]
+    image: ghcr.io/xtruder/mautrix-viber@sha256:62893a0cfab9ef4d0daaa7df4b26b31074b5a0601409ed86b4550c989db65e22
+    # Experimental native sessions must not retry a conflict in a restart loop.
+    restart: "no"
+    command: ["--no-update", "-c", "/config/config.yaml"]
+    read_only: true
+    tmpfs: ["/tmp:rw,nosuid,noexec"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 60s
+    # The distroless image has neither a shell nor curl. Check HTTP from Synapse.
+    healthcheck:
+      disable: true
+    volumes:
+      - ./.state/viber/config.yaml:/config/config.yaml:ro,Z
+      - ./.state/viber/device:/data:Z
+
 volumes:
   database:
 

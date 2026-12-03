@@ -60,6 +60,63 @@ bridged; a call notice is the expected behavior.
 
 ## Operations
 
+### Experimental Viber bridge
+
+Viber is opt-in (`COMPOSE_PROFILES=viber` in `.state/compose.env`) and pins
+`ghcr.io/xtruder/mautrix-viber@sha256:62893a0cfab9ef4d0daaa7df4b26b31074b5a0601409ed86b4550c989db65e22`.
+Authenticate private pulls as `core` with
+`podman login --authfile ~/.config/containers/ghcr-viber-auth.json ghcr.io`.
+Use that authfile explicitly for future `podman pull` operations; the initial
+deployment must have the pinned image cached before starting the service.
+
+For a **fresh** installation, put the approved exact-contact allowlist in
+`.state/viber-allowed-contacts.yaml` (a protected YAML list; never empty), then:
+
+```sh
+bash bootstrap-viber.sh
+podman compose --env-file .state/compose.env restart synapse
+install -Dm644 matrix-bridge.service ~/.config/systemd/user/matrix-bridge.service
+systemctl --user daemon-reload
+systemctl --user reload matrix-bridge.service
+podman compose --env-file .state/compose.env up -d --no-deps viber
+```
+
+Pause homelab auto-deployment with `~/homelab/.working` during preparation;
+remove the marker afterward. Bootstrap generates a new registration and private
+SQLite journal location; it never enrolls Viber or imports/rebinds a lab journal.
+Do not use it to migrate an existing device. Config/registration live under
+`.state/viber/`; the authoritative journal directory is `.state/viber/device`,
+mounted at `/data`. Preserve its full contents, WAL and `session.lock`; never
+copy it to run a second owner or restore old ratchets as a rollback.
+
+In Element, open a private invite-only DM with
+`@viberbot:matrix.x-truder.net`, enable encryption, and send `login`. Scan the QR
+with the phone only when ready for a new independent enrollment and initial
+contact sync. This is not a migration or reauthentication of the lab device.
+Replacement/reauthentication of an existing bridge login is not implemented.
+The experimental bridge supports restricted DM text/JPEG, not groups.
+
+The service deliberately has no automatic restart policy. After a host reboot,
+Matrix's systemd unit starts it; periodic reloads never roll out or start Viber.
+Use an explicit Viber `up` operation for image/config updates. After a crash,
+inspect private logs and restart it explicitly only after
+resolving any conflict. It has no container healthcheck
+because the distroless image has no shell/curl. Check the bridge's live/ready HTTP
+endpoints from Synapse, and verify native connection health separately after login.
+
+```sh
+podman compose --env-file .state/compose.env logs --tail 50 viber
+podman compose --env-file .state/compose.env stop viber
+podman compose --env-file .state/compose.env up -d --no-deps viber
+```
+
+The existing local lab is independent and is not stopped or modified by this
+fresh deployment. Do not copy its journal or initiate test sends. Before manual
+enrollment, account for the existing linked device and resolve any Viber device
+replacement requirement explicitly.
+
+### Existing bridges
+
 Keep encrypted backups of `.state` and all four PostgreSQL databases. The
 database volume and `.state` must be kept together for a restore. Do not
 regenerate the bridge registrations or Synapse signing key to troubleshoot a

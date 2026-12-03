@@ -5,7 +5,7 @@ umask 077
 
 host=matrix.x-truder.net
 localpart=${1:-offlinehq}
-if [[ ! $localpart =~ ^[a-z0-9][a-z0-9._=-]*$ || $localpart =~ ^(whatsapp|facebook|instagram)_ || $localpart =~ ^(admin|whatsappbot|facebookbot|instagrambot|doublepuppet)$ ]]; then
+if [[ ! $localpart =~ ^[a-z0-9][a-z0-9._=-]*$ || $localpart =~ ^(whatsapp|facebook|instagram|viber)_ || $localpart =~ ^(admin|whatsappbot|facebookbot|instagrambot|viberbot|doublepuppet)$ ]]; then
     echo "Choose a valid Matrix localpart outside the appservice namespaces." >&2
     exit 1
 fi

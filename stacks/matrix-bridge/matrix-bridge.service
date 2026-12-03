@@ -11,7 +11,7 @@ WorkingDirectory=%h/homelab/stacks/matrix-bridge
 Environment=DOCKER_HOST=unix://%t/podman/podman.sock
 Environment=PODMAN_COMPOSE_WARNING_LOGS=false
 ExecStart=/usr/bin/podman compose --env-file .state/compose.env up -d
-ExecReload=/usr/bin/podman compose --env-file .state/compose.env up -d
+ExecReload=/usr/bin/bash reload.sh
 ExecStop=/usr/bin/podman compose --env-file .state/compose.env stop
 TimeoutStartSec=300
 
