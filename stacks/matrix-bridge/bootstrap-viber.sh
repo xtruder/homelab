@@ -3,7 +3,7 @@ set -euo pipefail
 cd -- "$(dirname -- "$0")"
 umask 077
 
-image=ghcr.io/xtruder/mautrix-viber:v0.1.0
+image=ghcr.io/xtruder/mautrix-viber:v0.1.1
 allowlist=${1:-.state/viber-allowed-contacts.yaml}
 if [[ ! -s .state/compose.env || ! -s .state/synapse/homeserver.yaml || ! -s "$allowlist" ]]; then
     echo "Existing Matrix setup and a protected, nonempty YAML contact allowlist are required." >&2
@@ -40,6 +40,7 @@ if not isinstance(contacts, list) or not contacts or not all(isinstance(c, str) 
 path = Path(".state/viber")
 config = yaml.safe_load((path / "example.yaml").read_text())
 config["network"]["allowed_contacts"] = contacts
+config["network"]["displayname_template"] = "{{.Name}} (VA)"
 config["homeserver"].update(address="http://synapse:8008", domain="matrix.x-truder.net")
 config["appservice"].update(address="http://viber:29321", hostname="0.0.0.0", port=29321, public_address="")
 config["bridge"]["permissions"] = {f'@{os.environ["MATRIX_LOCALPART"]}:matrix.x-truder.net': "admin"}
