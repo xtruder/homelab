@@ -119,7 +119,7 @@ services:
   viber:
     <<: *bridge
     profiles: [viber]
-    image: ghcr.io/xtruder/mautrix-viber@sha256:0701f1999294893444684d14ece8a918139fe43699c468eac0447eb8dc3a514e
+    image: ghcr.io/xtruder/mautrix-viber:v0.1.0
     # Experimental native sessions must not retry a conflict in a restart loop.
     restart: "no"
     command: ["--no-update", "-c", "/config/config.yaml"]

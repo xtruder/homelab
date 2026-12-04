@@ -63,7 +63,7 @@ bridged; a call notice is the expected behavior.
 ### Experimental Viber bridge
 
 Viber is opt-in (`COMPOSE_PROFILES=viber` in `.state/compose.env`) and pins
-`ghcr.io/xtruder/mautrix-viber@sha256:0701f1999294893444684d14ece8a918139fe43699c468eac0447eb8dc3a514e`
+`ghcr.io/xtruder/mautrix-viber:v0.1.0`
 (experimental release `v0.1.0`, commit `3fc0585543dac64ad5b8d58e99d144eff03c2f4d`).
 This release fixes false replay conflicts when a reaction status redelivery adds
 `MessageSecure`. Existing stable replay fingerprints upgrade transactionally;
