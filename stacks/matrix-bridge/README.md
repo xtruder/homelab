@@ -63,7 +63,11 @@ bridged; a call notice is the expected behavior.
 ### Experimental Viber bridge
 
 Viber is opt-in (`COMPOSE_PROFILES=viber` in `.state/compose.env`) and pins
-`ghcr.io/xtruder/mautrix-viber@sha256:467c87fe877c79fdfaab6165d64dc3ae7696fa061f4dc6e4b73663b3b3133e01`.
+`ghcr.io/xtruder/mautrix-viber@sha256:0701f1999294893444684d14ece8a918139fe43699c468eac0447eb8dc3a514e`
+(experimental release `v0.1.0`, commit `3fc0585543dac64ad5b8d58e99d144eff03c2f4d`).
+This release fixes false replay conflicts when a reaction status redelivery adds
+`MessageSecure`. Existing stable replay fingerprints upgrade transactionally;
+device journals must not be reset and uncertain outgoing messages must not be retried.
 Authenticate private pulls as `core` with
 `podman login --authfile ~/.config/containers/ghcr-viber-auth.json ghcr.io`.
 Use that authfile explicitly for future `podman pull` operations; the initial

@@ -3,7 +3,7 @@ set -euo pipefail
 cd -- "$(dirname -- "$0")"
 umask 077
 
-image=ghcr.io/xtruder/mautrix-viber@sha256:467c87fe877c79fdfaab6165d64dc3ae7696fa061f4dc6e4b73663b3b3133e01
+image=ghcr.io/xtruder/mautrix-viber@sha256:0701f1999294893444684d14ece8a918139fe43699c468eac0447eb8dc3a514e
 allowlist=${1:-.state/viber-allowed-contacts.yaml}
 if [[ ! -s .state/compose.env || ! -s .state/synapse/homeserver.yaml || ! -s "$allowlist" ]]; then
     echo "Existing Matrix setup and a protected, nonempty YAML contact allowlist are required." >&2
