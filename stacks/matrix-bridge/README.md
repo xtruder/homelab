@@ -63,7 +63,7 @@ bridged; a call notice is the expected behavior.
 ### Experimental Viber bridge
 
 Viber is opt-in (`COMPOSE_PROFILES=viber` in `.state/compose.env`) and pins
-`ghcr.io/xtruder/mautrix-viber@sha256:b5de7299e5f95bf32fea8c57871398841288346143bf967dc6c7b0776e1b669a`.
+`ghcr.io/xtruder/mautrix-viber@sha256:467c87fe877c79fdfaab6165d64dc3ae7696fa061f4dc6e4b73663b3b3133e01`.
 Authenticate private pulls as `core` with
 `podman login --authfile ~/.config/containers/ghcr-viber-auth.json ghcr.io`.
 Use that authfile explicitly for future `podman pull` operations; the initial
@@ -142,6 +142,46 @@ download/decryption, native media allocation/upload, and transport frame
 write/receive outcomes without logging payloads. Outgoing photo downloads use
 actual bounded, integrity-checked bytes rather than the sender's advisory
 `info.size`. A successful socket write or media upload is not recipient delivery.
+
+### Guarded Viber ghost invitations and directory search
+
+This image is built from mautrix-viber commit
+`d2837a2cd8a5e80c980c8b9b06f9e7c0c72df925`. `search <name>` in the private bot
+room returns registered, clickable full ghost Matrix IDs. Paste an ID into
+Element's **New chat**; `start-chat`/`pm` no longer create rooms.
+
+The Synapse 1.166.0 guard must be installed before enabling invitations.
+Copy `tools/synapse/viber_directory.py` from that exact bridge commit to a
+private local source file on Jarvis. Then, with auto-deploy paused:
+
+```sh
+touch ~/homelab/.working
+bash configure-viber-ghosts.sh /path/to/viber_directory.py --directory-search
+```
+
+The script checks the pinned module hash and existing private configs, retains
+the exact-contact allowlist and account/device binding, installs the module
+under `.state/synapse/modules/`, and atomically updates only Synapse/bridge
+configuration. Config-only backups stay private. It does not open or copy the
+device journal, enroll, publish contact labels or restart services.
+
+`--directory-search` also enables ordinary Element new-chat name search. The
+Compose labels rewrite only the exact v3/r0 user-directory search paths to the
+owner-filtered module. Synapse's global user-directory visibility is unchanged.
+Do not install these labels without the module: search would return an error.
+
+For an approved rollout, pull/cache the pinned image with the existing private
+authfile, stop **only Viber**, recreate Synapse to apply its module path/labels,
+wait for health, and recreate Viber with `--no-deps`. Retain the same `/data`
+mount and `session.lock`; never copy/restore the journal as a rollback. A
+Synapse restart briefly interrupts the other Matrix bridges, which reconnect.
+Remove only the `.working` marker you created after verification.
+
+Discovery uses saved permitted contacts and creates no portals or Viber sends.
+Labels are returned only to the requesting owner; this does not make previously
+published Matrix profiles secret. New ghost invitations into arbitrary
+pre-existing unmarked rooms are rejected. Use New chat with the ghost in the
+creation invite list. Existing portal IDs remain reusable.
 
 ### Existing bridges
 

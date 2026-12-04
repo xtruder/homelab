@@ -48,6 +48,7 @@ services:
     environment:
       SYNAPSE_SERVER_NAME: matrix.x-truder.net
       SYNAPSE_REPORT_STATS: "no"
+      PYTHONPATH: /data/modules
     depends_on:
       postgres:
         condition: service_healthy
@@ -73,6 +74,17 @@ services:
       traefik.http.routers.matrix.entrypoints: websecure
       traefik.http.routers.matrix.tls.certresolver: letsencrypt
       traefik.http.services.matrix.loadbalancer.server.port: "8008"
+      # Only directory search is rewritten; the module authenticates the owner.
+      traefik.http.routers.matrix-viber-directory.rule: >-
+        Host(`matrix.x-truder.net`) &&
+        (Path(`/_matrix/client/v3/user_directory/search`) ||
+        Path(`/_matrix/client/r0/user_directory/search`))
+      traefik.http.routers.matrix-viber-directory.priority: "1000"
+      traefik.http.routers.matrix-viber-directory.entrypoints: websecure
+      traefik.http.routers.matrix-viber-directory.tls.certresolver: letsencrypt
+      traefik.http.routers.matrix-viber-directory.service: matrix
+      traefik.http.routers.matrix-viber-directory.middlewares: matrix-viber-directory
+      traefik.http.middlewares.matrix-viber-directory.replacepath.path: /_synapse/client/viber_directory/search
 
   whatsapp:
     <<: *bridge
@@ -107,7 +119,7 @@ services:
   viber:
     <<: *bridge
     profiles: [viber]
-    image: ghcr.io/xtruder/mautrix-viber@sha256:b5de7299e5f95bf32fea8c57871398841288346143bf967dc6c7b0776e1b669a
+    image: ghcr.io/xtruder/mautrix-viber@sha256:467c87fe877c79fdfaab6165d64dc3ae7696fa061f4dc6e4b73663b3b3133e01
     # Experimental native sessions must not retry a conflict in a restart loop.
     restart: "no"
     command: ["--no-update", "-c", "/config/config.yaml"]
