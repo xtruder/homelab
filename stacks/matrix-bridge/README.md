@@ -63,14 +63,22 @@ bridged; a call notice is the expected behavior.
 ### Experimental Viber bridge
 
 Viber is opt-in (`COMPOSE_PROFILES=viber` in `.state/compose.env`) and pins
-`ghcr.io/xtruder/mautrix-viber:v0.1.2` (experimental release `v0.1.2`).
-This patch fixes false replay conflicts when photo status redeliveries omit
+`ghcr.io/xtruder/mautrix-viber:v0.1.3` (experimental release `v0.1.3`).
+This patch implements Matrix-to-Viber native quick reactions (💜, 😆, 😮, 🙁,
+😡, 👍) and removals on mapped text/JPEG messages. Target author, token and type
+come from the native journal. Sends use the durable outbox and never retry
+uncertain writes automatically. Previously failed Matrix reactions are not
+replayed. Live rendering in the Viber app still needs an explicit manual check;
+the release is covered by encrypted offline integration tests. No enrollment,
+device journal reset or schema migration is required.
+
+The `v0.1.2` patch fixed false replay conflicts when photo status redeliveries omit
 thumbnails, and keeps incoming messages pending while their Matrix owner is
 invited but has not yet joined. Publication still requires joined ownership and
 fresh privacy verification. Existing thumbnail-bearing replay hashes may need an
 explicit offline exact-original-envelope fingerprint upgrade; never reset them.
 
-The previous patch added `network.displayname_template`, configured here as
+The `v0.1.1` patch added `network.displayname_template`, configured here as
 `'{{.Name}} (VA)'`, matching the other bridges' network suffixes.
 Existing published profiles and DM names refresh on reconnect; saved contact
 names and the exact-contact allowlist remain unchanged. Set the same template
