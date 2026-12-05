@@ -63,8 +63,29 @@ bridged; a call notice is the expected behavior.
 ### Experimental Viber bridge
 
 Viber is opt-in (`COMPOSE_PROFILES=viber` in `.state/compose.env`) and pins
-`ghcr.io/xtruder/mautrix-viber:v0.1.3` (experimental release `v0.1.3`).
-This patch implements Matrix-to-Viber native quick reactions (💜, 😆, 😮, 🙁,
+`ghcr.io/xtruder/mautrix-viber:v0.1.4` (experimental release `v0.1.4`).
+This patch accepts Matrix emoji-presentation selectors (including `👍️`) and maps
+❤️/❤ to Viber's native 💜 heart. Authenticated own-device Viber reactions now
+synchronize to Matrix as the owner, with replacement/removal and suppression of
+Matrix-origin echoes. Old failed or discarded reactions are not replayed.
+Existing Viber installations also need the already-installed, exact-owner
+double-puppet registration connected to their private bridge configuration:
+
+```sh
+touch ~/homelab/.working
+python3 viber_double_puppet.py
+podman compose --env-file .state/compose.env up -d --no-deps viber
+```
+
+The helper validates the owner namespace and installed Synapse registration,
+backs up only the private configuration, and never opens device state or prints
+tokens. Fresh bootstrap uses the same validation. Verify health/native connection,
+then remove only the `.working` marker you created. No Synapse restart is needed.
+Own-reaction journal entries carry new direction metadata: do not image-only
+rollback to an older binary after these entries are written, and never restore
+or reset device journals to attempt a rollback.
+
+The `v0.1.3` patch implemented Matrix-to-Viber native quick reactions (💜, 😆, 😮, 🙁,
 😡, 👍) and removals on mapped text/JPEG messages. Target author, token and type
 come from the native journal. Sends use the durable outbox and never retry
 uncertain writes automatically. Previously failed Matrix reactions are not

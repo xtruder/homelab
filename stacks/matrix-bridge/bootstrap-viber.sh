@@ -3,7 +3,7 @@ set -euo pipefail
 cd -- "$(dirname -- "$0")"
 umask 077
 
-image=ghcr.io/xtruder/mautrix-viber:v0.1.2
+image=ghcr.io/xtruder/mautrix-viber:v0.1.4
 allowlist=${1:-.state/viber-allowed-contacts.yaml}
 if [[ ! -s .state/compose.env || ! -s .state/synapse/homeserver.yaml || ! -s "$allowlist" ]]; then
     echo "Existing Matrix setup and a protected, nonempty YAML contact allowlist are required." >&2
@@ -33,6 +33,7 @@ from pathlib import Path
 import sys
 
 import yaml
+from viber_double_puppet import with_owner_double_puppet
 
 contacts = yaml.safe_load(Path(sys.argv[1]).read_text())
 if not isinstance(contacts, list) or not contacts or not all(isinstance(c, str) and c.strip() for c in contacts):
@@ -48,6 +49,14 @@ config["database"].update(type="sqlite3-fk-wal-fullsync", uri="file:/data/bridge
 config["encryption"].update(allow=True, default=True, require=True)
 config["matrix"]["federate_rooms"] = False
 config["double_puppet"].update(servers={}, secrets={})
+try:
+    config = with_owner_double_puppet(
+        config,
+        yaml.safe_load(Path(".state/registrations/doublepuppet.yaml").read_text()),
+        yaml.safe_load(Path(".state/synapse/homeserver.yaml").read_text()),
+    )
+except (ValueError, KeyError, TypeError, AttributeError, OSError, yaml.YAMLError):
+    raise SystemExit("Owner double-puppet validation failed; private configuration was not printed.") from None
 config["provisioning"]["shared_secret"] = "disable"
 config["logging"].update(min_level="info", writers=[{"type": "stdout", "format": "json"}])
 (path / "config.yaml").write_text(yaml.safe_dump(config, sort_keys=False))
