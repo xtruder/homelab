@@ -93,6 +93,26 @@ firewall-cmd --runtime-to-permanent
 
 7. Configure DNS entries for docker-compose stacks
 
+## Rootless Podman
+
+The `ucore-server` image and dotfiles carry these host settings, which are
+needed for rootless containers on Jarvis:
+
+- `~/.config/containers/storage.conf.d/50-driver.conf` forces the `btrfs`
+  graph driver. `/var` is btrfs, and the vendor `storage.conf.d/00-vendor.conf`
+  otherwise selects `overlay`, which produces a driver-mismatch warning.
+- `~/.config/systemd/user.conf` and `~/.config/systemd/user/podman.service.d/10-oom.conf`
+  set the OOM score adjustment to `0`, and
+  `/etc/systemd/system/user@.service.d/50-oom.conf` does the same for the
+  systemd user manager. Rootless `crun` cannot lower `oom_score_adj` back to
+  the OCI spec's `0` without `CAP_SYS_RESOURCE`; leaving the user-manager
+  default of `100`/`200` makes every Podman healthcheck fail with
+  `write to /proc/self/oom_score_adj: Permission denied`.
+- `~/.config/systemd/user/docker-compose@openbao.service.d/override.conf` sets
+  `PODMAN_COMPOSE_PROVIDER=podman-compose` for the OpenBao stack. The Docker
+  Compose provider rejects native external Podman secrets such as
+  `openbao_static_seal_key`.
+
 ## Automated updates
 
 Renovate opens pull requests for Compose image bumps and merges major, minor,

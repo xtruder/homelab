@@ -108,7 +108,6 @@ services:
     image: ${GIT_PROXY_IMAGE:-ghcr.io/xtruder/openbao-git-proxy:v0.1.0}
     command: ["-config", "/etc/openbao-git-proxy/git-proxy.hcl"]
     restart: unless-stopped
-    read_only: true
     security_opt:
       - label=disable
       - no-new-privileges:true

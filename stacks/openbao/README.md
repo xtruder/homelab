@@ -36,7 +36,14 @@ make configure
 ```
 
 The stack requires the `podman-compose` provider directly; `podman compose` may
-delegate to Docker Compose, which rejects native external Podman secrets.
+delegate to Docker Compose, which rejects native external Podman secrets. The
+user unit therefore sets `PODMAN_COMPOSE_PROVIDER=podman-compose` in
+`docker-compose@openbao.service.d/override.conf`.
+
+The `git-proxy` service must not use `read_only: true`: Podman has to create
+`/run/secrets/openbao_git_proxy_token` inside the container rootfs, and with a
+read-only rootfs `crun` fails before the process starts with
+`open .../run/secrets/openbao_git_proxy_token: No such file or directory`.
 
 The wizard writes only non-secret deployment values to ignored `.env`. It
 creates these rootless Podman secrets directly without writing their contents
