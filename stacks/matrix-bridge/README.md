@@ -63,12 +63,24 @@ bridged; a call notice is the expected behavior.
 ### Experimental Viber bridge
 
 Viber is opt-in (`COMPOSE_PROFILES=viber` in `.state/compose.env`) and pins
-`ghcr.io/xtruder/mautrix-viber:v0.1.5` (experimental release `v0.1.5`).
-New authenticated texts sent from linked Viber apps now synchronize into Matrix
+`ghcr.io/xtruder/mautrix-viber:v0.2.0` (experimental release `v0.2.0`).
+New authenticated JPEG photos sent from linked Viber apps now synchronize into
+Matrix as the owner after durable download, media MAC verification and bounded
+JPEG validation. Captions and native timestamps are preserved. Status/device
+copies are deduplicated and exact claimed Matrix-origin photo echoes are
+suppressed. Failed downloads remain pending across restart; publication still
+requires the exact owner's double puppet and private-room checks. Token-less
+photos remain display-only without invented native action targets. Unsupported
+media and historical backfill are not added. Do not image-only downgrade after
+own-photo inbox entries are stored; older binaries reject these combinations.
+Offline and tag CI passed; live own-JPEG delivery needs a controlled new-photo
+check after rollout.
+
+The `v0.1.5` patch added authenticated texts sent from linked Viber apps into Matrix
 as the owner. Native status/device copies are deduplicated and exact
 Matrix-origin ciphertext echoes are suppressed. Publication requires the
 owner's double puppet; unavailable ownership leaves messages pending instead
-of falling back to a ghost. Own-device photos remain ratchet-only, and
+of falling back to a ghost. At that release, own-device photos remained ratchet-only, and
 previously consumed texts are not automatically backfilled. Token-less copies
 can be displayed but cannot acquire invented native reaction/read targets.
 Own-text inbox entries add direction metadata: do not image-only downgrade
