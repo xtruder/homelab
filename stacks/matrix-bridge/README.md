@@ -63,8 +63,18 @@ bridged; a call notice is the expected behavior.
 ### Experimental Viber bridge
 
 Viber is opt-in (`COMPOSE_PROFILES=viber` in `.state/compose.env`) and pins
-`ghcr.io/xtruder/mautrix-viber:v0.1.4` (experimental release `v0.1.4`).
-This patch accepts Matrix emoji-presentation selectors (including `👍️`) and maps
+`ghcr.io/xtruder/mautrix-viber:v0.1.5` (experimental release `v0.1.5`).
+New authenticated texts sent from linked Viber apps now synchronize into Matrix
+as the owner. Native status/device copies are deduplicated and exact
+Matrix-origin ciphertext echoes are suppressed. Publication requires the
+owner's double puppet; unavailable ownership leaves messages pending instead
+of falling back to a ghost. Own-device photos remain ratchet-only, and
+previously consumed texts are not automatically backfilled. Token-less copies
+can be displayed but cannot acquire invented native reaction/read targets.
+Own-text inbox entries add direction metadata: do not image-only downgrade
+after these entries are stored.
+
+The `v0.1.4` patch accepts Matrix emoji-presentation selectors (including `👍️`) and maps
 ❤️/❤ to Viber's native 💜 heart. Authenticated own-device Viber reactions now
 synchronize to Matrix as the owner, with replacement/removal and suppression of
 Matrix-origin echoes. Old failed or discarded reactions are not replayed.
