@@ -63,7 +63,20 @@ bridged; a call notice is the expected behavior.
 ### Experimental Viber bridge
 
 Viber is opt-in (`COMPOSE_PROFILES=viber` in `.state/compose.env`) and pins
-`ghcr.io/xtruder/mautrix-viber:v0.2.0` (experimental release `v0.2.0`).
+`ghcr.io/xtruder/mautrix-viber:v0.2.2` (experimental patch release `v0.2.2`).
+
+The `v0.2.2` patch synchronizes authenticated Viber text edits as replacements
+of the original Matrix event, including edits sent from linked Viber apps.
+Native peer-read notifications now reach Matrix, with durable token aliases
+for receipts that target an edit rather than its original message. Publication
+requires matching original authorship, a text-only target and private-DM checks;
+owner edits additionally require the exact owner's double puppet. No outbound
+Matrix edits, group support, guessed read targets or uncertain-send retries are
+added. The automatic journal migration installs schema 11: keep a private
+pre-upgrade backup, but do not image-only downgrade or restore old ratchets after
+the upgraded bridge has connected.
+
+The `v0.2.0` release added own-device JPEG mirroring, retained by this patch.
 New authenticated JPEG photos sent from linked Viber apps now synchronize into
 Matrix as the owner after durable download, media MAC verification and bounded
 JPEG validation. Captions and native timestamps are preserved. Status/device
