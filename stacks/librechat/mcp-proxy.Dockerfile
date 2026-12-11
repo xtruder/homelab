@@ -1,4 +1,4 @@
-FROM ghcr.io/sparfenyuk/mcp-proxy:v0.11.0
+FROM ghcr.io/sparfenyuk/mcp-proxy:v0.15.2
 
 RUN apk add --no-cache git
 
