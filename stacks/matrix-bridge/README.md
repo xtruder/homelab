@@ -63,7 +63,21 @@ bridged; a call notice is the expected behavior.
 ### Experimental Viber bridge
 
 Viber is opt-in (`COMPOSE_PROFILES=viber` in `.state/compose.env`) and pins
-`ghcr.io/xtruder/mautrix-viber:v0.2.2` (experimental patch release `v0.2.2`).
+`ghcr.io/xtruder/mautrix-viber:v0.2.3` (experimental patch release `v0.2.3`).
+
+The `v0.2.3` patch fixes native control bursts filling the dispatch queue and
+turning transport cancellation into a permanent account stop. Ignored controls
+no longer occupy application queue slots. Admitted receive commits drain under
+a 30-second bound before account shutdown; genuine storage uncertainty and the
+bounded RPC-overflow guard remain fail-closed. Outgoing writes are not retried.
+No new schema migration or device reset is required.
+
+The appservice HTTP health endpoints alone do not prove native Viber health.
+Verify `Viber connection state changed` reports `connected=true`; terminal stops
+also emit `Viber messaging stopped` with a fixed reason. `queue_overflows` is a
+cumulative session counter retained across reconnects. Back up the stopped device
+journal before upgrades, preserve the same `/data` mount, and never restore old
+ratchets or clear uncertain send markers to recover.
 
 The `v0.2.2` patch synchronizes authenticated Viber text edits as replacements
 of the original Matrix event, including edits sent from linked Viber apps.
