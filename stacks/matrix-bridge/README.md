@@ -339,8 +339,9 @@ another client's state or expose the internal port.
 Version 0.3 requires the private `/registrations/broadcast.yaml` registration,
 the updated Synapse module, and a separate `bot/` device store. The management
 DM is between the owner and `@broadcastbot:matrix.x-truder.net`. Send
-`!create Family` there. As of 0.2.1, only this private control DM defaults
-to plaintext. Composers require encryption and contain the owner and bot.
+`!create Family` there. As of 0.3.1, management and composers require
+encryption and contain only the owner and bot. The existing management DM
+is upgraded in place; earlier messages remain plaintext.
 Install the matching 0.3 guard before starting. The bot encrypts, and the
 owner-scoped double puppet posts into DMs without joining the bot or creating
 an owner device. Migrated populated lists require `!members` then `!resume`.
