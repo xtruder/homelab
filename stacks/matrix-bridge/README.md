@@ -339,7 +339,8 @@ another client's state or expose the internal port.
 Version 0.2 requires the private `/registrations/broadcast.yaml` registration,
 the updated Synapse module, and a separate `bot/` device store. The management
 DM is between the owner and `@broadcastbot:matrix.x-truder.net`. Send
-`!create Family` there. The owner device still handles delivery to DMs.
+`!create Family` there. As of 0.2.1, only this private control DM defaults
+to plaintext. Composers require encryption. The owner device handles delivery.
 
 From this directory:
 
