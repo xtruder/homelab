@@ -63,7 +63,14 @@ bridged; a call notice is the expected behavior.
 ### Experimental Viber bridge
 
 Viber is opt-in (`COMPOSE_PROFILES=viber` in `.state/compose.env`) and pins
-`ghcr.io/xtruder/mautrix-viber:v0.4.0` (experimental minor release `v0.4.0`).
+`ghcr.io/xtruder/mautrix-viber:v0.4.1` (experimental patch release `v0.4.1`).
+
+The `v0.4.1` patch also admits the native receive broadcast-origin bit
+(`0x20000`) on authenticated private messages. Phone broadcast copies carry this
+bit in addition to the mobile JPEG metadata described below. It does not create
+a group/list identity, change sender direction, select recipients, or bypass
+payload authentication. The bit remains part of immutable replay identity.
+Unknown flags and unsupported chat modes still fail closed.
 
 The `v0.4.0` release accepts phone-generated JPEG metadata that omits
 `fileInfo.FileSize`, including own-device copies of broadcast photos. Missing
