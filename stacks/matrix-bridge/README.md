@@ -336,13 +336,14 @@ Install both via the private matrix-broadcast project's runbook. Preserve all
 other profiles when adding `broadcast` to `COMPOSE_PROFILES`. Never mount
 another client's state or expose the internal port.
 
-Version 0.2 requires the private `/registrations/broadcast.yaml` registration,
+Version 0.3 requires the private `/registrations/broadcast.yaml` registration,
 the updated Synapse module, and a separate `bot/` device store. The management
 DM is between the owner and `@broadcastbot:matrix.x-truder.net`. Send
 `!create Family` there. As of 0.2.1, only this private control DM defaults
-to plaintext. Composers require encryption. The owner device handles delivery.
-From 0.2.2, verify the existing Matrix Broadcast owner session using the
-private project's emoji comparison procedure. No extra port is published.
+to plaintext. Composers require encryption and contain the owner and bot.
+Install the matching 0.3 guard before starting. The bot encrypts, and the
+owner-scoped double puppet posts into DMs without joining the bot or creating
+an owner device. Migrated populated lists require `!members` then `!resume`.
 
 From this directory:
 
