@@ -319,3 +319,35 @@ changing them and reload the user service after updating the files.
 If switching to public HTTPS later, keep the same hostname and explicitly
 configure the WAN HTTPS route. Keep signups closed, leave admin and federation
 routes off the public proxy, and patch Synapse and the bridges promptly.
+
+## Optional broadcast composer
+
+The `broadcast` profile uses a private, host-loaded `localhost/matrix-broadcast`
+image (`pull_policy: never`). It needs its own protected `.state/matrix-broadcast/`
+and the matching private `broadcast.Broadcast` module in Synapse before startup.
+Install both via the private matrix-broadcast project's runbook. Preserve all
+other profiles when adding `broadcast` to `COMPOSE_PROFILES`. Never mount
+another client's state or expose the internal port.
+
+From this directory:
+
+```sh
+podman compose --env-file .state/compose.env up -d --no-deps matrix-broadcast
+```
+
+Allow initial sync to finish and retry until the check returns 200:
+
+```sh
+podman exec matrix-bridge-synapse-1 python -c 'from urllib.request import urlopen; print(urlopen("http://matrix-broadcast:8080/health",timeout=5).status)'
+```
+
+To stop delivery:
+
+```sh
+podman compose --env-file .state/compose.env stop matrix-broadcast
+```
+
+Keep the Synapse module installed even with the client stopped: it prevents
+real invitations into broadcast rooms. Test its authenticated invite handler
+and membership guard before upgrading Synapse. Do not roll back live device
+or crypto files. Ordinary deployment reloads intentionally skip this client.

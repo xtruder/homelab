@@ -116,6 +116,27 @@ services:
     volumes:
       - ./.state/instagram:/data:Z
 
+  matrix-broadcast:
+    <<: *bridge
+    profiles: [broadcast]
+    image: localhost/matrix-broadcast:0.1.0-fa0a55febd18
+    pull_policy: never
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      disable: true
+    environment:
+      HOMESERVER: http://synapse:8008
+      OWNER: "@${MATRIX_LOCALPART:?run bash bootstrap.sh}:matrix.x-truder.net"
+      BRIDGE_BOTS: >-
+        @viberbot:matrix.x-truder.net=@viber_{}:matrix.x-truder.net
+        @whatsappbot:matrix.x-truder.net
+        @facebookbot:matrix.x-truder.net
+        @instagrambot:matrix.x-truder.net
+    volumes:
+      - ./.state/matrix-broadcast:/data:Z
+
   viber:
     <<: *bridge
     profiles: [viber]
