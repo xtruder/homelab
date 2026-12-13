@@ -336,6 +336,11 @@ Install both via the private matrix-broadcast project's runbook. Preserve all
 other profiles when adding `broadcast` to `COMPOSE_PROFILES`. Never mount
 another client's state or expose the internal port.
 
+Version 0.2 requires the private `/registrations/broadcast.yaml` registration,
+the updated Synapse module, and a separate `bot/` device store. The management
+DM is between the owner and `@broadcastbot:matrix.x-truder.net`. Send
+`!create Family` there. The owner device still handles delivery to DMs.
+
 From this directory:
 
 ```sh

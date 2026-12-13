@@ -119,7 +119,7 @@ services:
   matrix-broadcast:
     <<: *bridge
     profiles: [broadcast]
-    image: localhost/matrix-broadcast:0.1.0-fa0a55febd18
+    image: localhost/matrix-broadcast:0.2.0-0e9cac235c3c
     pull_policy: never
     read_only: true
     cap_drop: [ALL]
