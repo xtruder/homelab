@@ -63,7 +63,20 @@ bridged; a call notice is the expected behavior.
 ### Experimental Viber bridge
 
 Viber is opt-in (`COMPOSE_PROFILES=viber` in `.state/compose.env`) and pins
-`ghcr.io/xtruder/mautrix-viber:v0.3.0` (experimental minor release `v0.3.0`).
+`ghcr.io/xtruder/mautrix-viber:v0.4.0` (experimental minor release `v0.4.0`).
+
+The `v0.4.0` release accepts phone-generated JPEG metadata that omits
+`fileInfo.FileSize`, including own-device copies of broadcast photos. Missing
+size remains unknown rather than being guessed from `OrigSize`. Downloaded
+bytes stay bounded to 2 MiB, and full media authentication/JPEG validation still
+precedes Matrix publication. Saved messages and media remain in the native
+database, and recipient copies remain separate private DMs. Existing rejected
+messages may be recovered on normal native redelivery; no history is requested
+and no message is resent.
+
+There is no schema change from `v0.3.0`: the journal remains schema **12**.
+Generic broadcast composer rooms are a separate Matrix-level project, not a
+new Viber group or native broadcast-list synchronization feature in this image.
 
 The `v0.3.0` release adds Matrix-to-Viber text edits and receives authenticated
 private text/JPEG messages carrying secret-chat/timer metadata. Existing owner,
