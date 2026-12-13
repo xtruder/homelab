@@ -63,7 +63,28 @@ bridged; a call notice is the expected behavior.
 ### Experimental Viber bridge
 
 Viber is opt-in (`COMPOSE_PROFILES=viber` in `.state/compose.env`) and pins
-`ghcr.io/xtruder/mautrix-viber:v0.2.3` (experimental patch release `v0.2.3`).
+`ghcr.io/xtruder/mautrix-viber:v0.3.0` (experimental minor release `v0.3.0`).
+
+The `v0.3.0` release adds Matrix-to-Viber text edits and receives authenticated
+private text/JPEG messages carrying secret-chat/timer metadata. Existing owner,
+private-DM, ratchet and no-uncertain-retry checks remain in force.
+
+Timed messages retain their complete native duration. Under `network` in the
+private Viber configuration, `disappearing_messages: redact` (default when absent)
+redacts only the Matrix event after a Matrix read; `keep` leaves the Matrix copy
+without a new expiry timer. **Both modes retain saved messages and media in the
+bridge database.** Existing timers survive restarts and are not cancelled by
+changing the setting to `keep`. Failed redactions remain scheduled for retry.
+This intentionally does not reconstruct the original Viber read time, so a Matrix
+copy can survive longer than its Viber counterpart. Redaction does not purge
+homeserver media, backups or exported/client copies. Timed text edits remain
+unsupported until replacement events can share the original expiry deadline.
+
+The automatic journal migration installs schema **12**. Stop only Viber and back
+up the complete private device directory before upgrading. Keep the existing
+`/data` mount and credentials; do not image-only downgrade or restore old ratchets
+after migration. Deploy explicitly with `up -d --no-deps viber`, and verify both
+HTTP health and the native connection before clearing your `.working` marker.
 
 The `v0.2.3` patch fixes native control bursts filling the dispatch queue and
 turning transport cancellation into a permanent account stop. Ignored controls
