@@ -98,7 +98,7 @@ services:
 
   messenger:
     <<: *bridge
-    image: dock.mau.dev/mautrix/meta:latest@sha256:b6b97724ac10f3e6d9b16ba7f0af165f75d13aee8703426fd0876858c600f1d9
+    image: dock.mau.dev/mautrix/meta:latest@sha256:ea3f2e8b1df8b5e8833040a5b75104b0b678e1c2d3286a21ccf0fedfa9523024
     entrypoint: ["/usr/bin/mautrix-meta"]
     command: ["-c", "/data/config.yaml"]
     environment:
