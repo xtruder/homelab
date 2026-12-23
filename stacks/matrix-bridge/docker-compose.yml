@@ -108,7 +108,7 @@ services:
 
   instagram:
     <<: *bridge
-    image: dock.mau.dev/mautrix/meta:ig-latest@sha256:c2ecddea9f4c0da00cf0bbbf621d304d7e9f3e6e6f1af9d163b596bbe7bd3af4
+    image: dock.mau.dev/mautrix/meta:ig-latest@sha256:0adcb9829b95eb748fbcaca18307de836b75428873a58de72abd7d977c7683c5
     entrypoint: ["/usr/bin/mautrix-meta"]
     command: ["-c", "/data/config.yaml"]
     environment:
