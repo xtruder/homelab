@@ -13,6 +13,9 @@
     "jarvis-dev-offlinehq": {
       "principal": "offlinehq@jarvis-dev"
     },
+    "bazzite-new-offlinehq": {
+      "principal": "offlinehq@bazzite-new"
+    },
     "oglasnadeska-user": {
       "principal": "user@oglasnadeska"
     },
